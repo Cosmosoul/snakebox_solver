@@ -3,28 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Snack the Box · 求解器</title>
-<!-- 内联 favicon：避免浏览器自动请求 /favicon.ico 得到 404（GitHub Pages 上没有这个文件） -->
+<title>Snack the Box · 关卡解法回放</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0a09'/%3E%3Crect x='7' y='7' width='18' height='18' rx='3' fill='%23e8b44a'/%3E%3Ccircle cx='13' cy='14' r='2' fill='%230b0a09'/%3E%3Ccircle cx='20' cy='14' r='2' fill='%230b0a09'/%3E%3C/svg%3E">
 <style>
-/* =========================================================================
-   配色沿用游戏本体：近黑底 + 米白字 + 暖金强调。
-   不做花哨玻璃拟态 —— 这是个工具页，信息密度比氛围重要。
-   ========================================================================= */
+/* 配色沿用游戏本体：近黑底 + 米白字 + 暖金强调 */
 :root{
-  --bg:#0b0a09;
-  --panel:#161412;
-  --panel2:#1e1b18;
-  --line:#2e2a25;
-  --line2:#3d3831;
-  --text:#f2ede4;
-  --dim:#a09a8f;
-  --dim2:#6e6a63;
-  --gold:#e8b44a;
-  --green:#5cc668;
-  --red:#e05555;
-  --blue:#5a9ae0;
-  --purple:#b065d8;
+  --bg:#0b0a09; --panel:#161412; --panel2:#1e1b18;
+  --line:#2e2a25; --line2:#3d3831;
+  --text:#f2ede4; --dim:#a09a8f; --dim2:#6e6a63;
+  --gold:#e8b44a; --green:#5cc668; --red:#e05555;
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -36,69 +23,23 @@ body{
 button{font-family:inherit;font-size:13px;cursor:pointer;border-radius:7px;border:1px solid var(--line2);
   background:var(--panel2);color:var(--text);padding:8px 14px;transition:.14s}
 button:hover:not(:disabled){background:#282420;border-color:#4d463d}
-button:active:not(:disabled){transform:translateY(1px)}
 button:disabled{opacity:.36;cursor:not-allowed}
-button.primary{background:linear-gradient(180deg,#e8b44a,#c8942e);border-color:#f0c86a;color:#221a08;font-weight:700}
-button.primary:hover:not(:disabled){background:linear-gradient(180deg,#f2c162,#d4a038)}
-button.ghost{background:transparent}
-select,input,textarea{font-family:inherit;font-size:13px;background:var(--panel2);color:var(--text);
+select,input{font-family:inherit;font-size:13px;background:var(--panel2);color:var(--text);
   border:1px solid var(--line2);border-radius:7px;padding:7px 10px;outline:none}
-select:focus,input:focus,textarea:focus{border-color:var(--gold)}
+select:focus,input:focus{border-color:var(--gold)}
 
 /* ---------------- 顶栏 ---------------- */
 #top{
-  flex:0 0 auto; display:flex; align-items:center; gap:10px;
-  padding:9px 14px; background:var(--panel); border-bottom:1px solid var(--line);
+  flex:0 0 auto;display:flex;align-items:center;gap:10px;
+  padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);
 }
 #brand{font-weight:800;letter-spacing:.5px;font-size:15px;white-space:nowrap}
 #brand .dot{color:var(--gold)}
-#urlInput{flex:1 1 auto; min-width:120px; max-width:520px}
+#brand small{font-weight:500;color:var(--dim2);font-size:12px;margin-left:8px;letter-spacing:0}
 #top .spacer{flex:1 1 auto}
-
-/* ---------------- 主体 ---------------- */
-#main{flex:1 1 auto; display:flex; min-height:0}
-#frameWrap{
-  flex:1 1 auto; position:relative; background:#050505; min-width:0;
-  display:flex; flex-direction:column;
-}
-#frameHead{
-  flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:6px 12px;
-  background:var(--panel);border-bottom:1px solid var(--line);font-size:12px;color:var(--dim)
-}
-.live-dot{width:8px;height:8px;border-radius:50%;background:#4a453d;flex:0 0 auto}
-.live-dot.on{background:var(--green);box-shadow:0 0 8px rgba(92,198,104,.7);animation:pulse 1.8s infinite}
-.live-dot.off{background:#4a453d}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
-iframe#gameFrame{flex:1 1 auto;width:100%;height:100%;border:0;background:#050505;display:block}
-
-/* ---------------- 侧栏 ---------------- */
-#side{
-  flex:0 0 396px; display:flex; flex-direction:column; min-height:0;
-  background:var(--panel); border-left:1px solid var(--line);
-}
-#sideScroll{flex:1 1 auto; overflow-y:auto; padding:14px}
-#sideScroll::-webkit-scrollbar{width:9px}
-#sideScroll::-webkit-scrollbar-thumb{background:#332e28;border-radius:5px}
-#sideScroll::-webkit-scrollbar-track{background:transparent}
-
-.card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:11px}
-.card h3{margin:0 0 9px;font-size:12px;font-weight:700;letter-spacing:.6px;
-  color:var(--dim);text-transform:uppercase}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row.tight{gap:6px}
-
-.tabs{display:flex;gap:4px;margin-bottom:10px;background:#100e0d;padding:3px;border-radius:8px}
-.tabs button{flex:1;border:0;background:transparent;color:var(--dim);padding:6px;font-size:12px;border-radius:6px}
-.tabs button.active{background:var(--panel2);color:var(--text);font-weight:600}
-
-#selLevels{width:100%}
-#levelMeta{margin-top:6px;font-size:12px;color:var(--dim)}
-
-#status{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:8px;
-  font-size:13px;border:1px solid var(--line);background:#100e0d}
+#status{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:8px;
+  font-size:12.5px;border:1px solid var(--line);background:#100e0d;white-space:nowrap}
 #status .ico{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--dim2)}
-#status.busy{border-color:#6b5620;background:#1c1708}
-#status.busy .ico{background:var(--gold);animation:pulse 1s infinite}
 #status.ok{border-color:#2f5f36;background:#0e1a10}
 #status.ok .ico{background:var(--green)}
 #status.warn{border-color:#6b5620;background:#1c1708}
@@ -106,166 +47,184 @@ iframe#gameFrame{flex:1 1 auto;width:100%;height:100%;border:0;background:#05050
 #status.bad{border-color:#6b2a2a;background:#1c0e0e}
 #status.bad .ico{background:var(--red)}
 
-/* ---------------- 结果 ---------------- */
-#result{padding:0}
-#result.hidden{display:none}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:11px}
-.stat{background:#100e0d;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
-.stat .k{font-size:11px;color:var(--dim2);letter-spacing:.4px}
-.stat .v{font-size:16px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
-#statSteps{color:var(--gold)}
+/* ---------------- 布局 ---------------- */
+#main{flex:1 1 auto;display:flex;min-height:0}
+#left{
+  flex:0 0 340px;display:flex;flex-direction:column;min-height:0;
+  background:var(--panel);border-right:1px solid var(--line);
+}
+#leftHead{flex:0 0 auto;padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+#leftHead h2{margin:0 0 9px;font-size:12px;font-weight:700;letter-spacing:.6px;
+  color:var(--dim);text-transform:uppercase}
+#themeSel,#searchBox{width:100%}
+#searchBox{margin-top:7px}
+#countInfo{margin-top:8px;font-size:11.5px;color:var(--dim2)}
+#levelList{flex:1 1 auto;overflow-y:auto;padding:10px 12px 20px}
+#levelList::-webkit-scrollbar{width:9px}
+#levelList::-webkit-scrollbar-thumb{background:#332e28;border-radius:5px}
 
+.gal-head{
+  font-size:11.5px;font-weight:700;letter-spacing:.8px;color:var(--gold);
+  margin:14px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--line);
+}
+.gal-head:first-child{margin-top:2px}
+.gal-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.lvcard{
+  display:flex;flex-direction:column;gap:3px;align-items:flex-start;
+  padding:9px 10px;text-align:left;background:var(--panel2);border:1px solid var(--line);
+  border-radius:8px;min-width:0;
+}
+.lvcard:hover{border-color:#5a5145;background:#242019}
+.lvcard.active{border-color:var(--gold);background:#241d0c;box-shadow:0 0 0 1px rgba(232,180,74,.35)}
+.lvcard.nosol{opacity:.5}
+.lv-seq{font-size:13px;font-weight:700;color:var(--text)}
+.lv-sub{font-size:10.5px;color:var(--dim2);line-height:1.4}
+
+/* ---------------- 右侧播放区 ---------------- */
+#right{flex:1 1 auto;display:flex;flex-direction:column;min-width:0;min-height:0}
+#playPanel{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+#playPanel.hidden{display:none}
+#playHead{flex:0 0 auto;padding:14px 20px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+#lvTitle{font-size:19px;font-weight:800;letter-spacing:.3px}
+#lvStats{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.pill{font-size:11.5px;padding:3px 9px;border-radius:20px;border:1px solid var(--line2);
+  background:#100e0d;color:var(--dim);white-space:nowrap}
+.pill.gold{color:var(--gold);border-color:#6b5620;background:#1c1708;font-weight:700}
+.pill.ok{color:var(--green);border-color:#2f5f36;background:#0e1a10}
+.pill.bad{color:var(--red);border-color:#6b2a2a;background:#1c0e0e}
+.pill.dim{color:var(--dim2)}
+
+#playBody{flex:1 1 auto;overflow-y:auto;padding:16px 20px 24px;min-height:0}
+#playBody::-webkit-scrollbar{width:9px}
+#playBody::-webkit-scrollbar-thumb{background:#332e28;border-radius:5px}
+
+/* ⚠ 这里的宽度必须给「确定值」，不能用 fit-content / auto。
+   replay_client 的 measure() 读 .rp-stage 的 clientWidth 来算格子大小，
+   如果 stage 宽度又由 canvas 反推（fit-content），多房间大世界会锁死在
+   最小格（世界5 曾只有 404px，三个房间挤成一点点）。
+   padding 也必须是 0：measure() 用 clientWidth-2 算可用宽度，再自己留 6px 内边距
+   画在 canvas 里；stage 再加 padding 会让 canvas 溢出圆角边框。 */
+#playHost{display:flex;justify-content:center;align-items:flex-start}
+#playHost .rp{flex:1 1 auto;min-width:0;max-width:1040px;margin:0}
+#playHost .rp-stage{background:#050505;border:1px solid var(--line);border-radius:10px;
+  padding:0;width:100%;margin:0 auto;overflow:hidden;line-height:0;text-align:center}
+/* 世界类关卡的世界坐标很空（2240×2240 只放 3 个 7×7 房间），按世界包围盒算出来的
+   canvas 会比可视区高。这里只做「视觉缩放」：内部解析度仍是满的（画得清），
+   显示上等比压到一屏内，不用滚动就能看全。单房间小关卡尺寸本来就小，不受影响。 */
+#playHost canvas{
+  width:auto !important; height:auto !important;
+  max-width:100%; max-height:calc(100vh - 300px);
+  border-radius:8px;
+}
+
+.movesRow{margin-top:14px}
+.movesRow .k{font-size:11.5px;color:var(--dim2);margin-bottom:6px;letter-spacing:.4px}
 #movesBox{
   font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:15px;letter-spacing:2px;
   line-height:1.7;background:#100e0d;border:1px solid var(--line);border-radius:8px;
-  padding:9px 11px;word-break:break-all;color:var(--dim);max-height:120px;overflow-y:auto;
+  padding:9px 11px;word-break:break-all;color:var(--dim);max-height:110px;overflow-y:auto;
 }
+.movesRow .row{display:flex;gap:8px;margin-top:9px}
 
-#log{max-height:190px;overflow-y:auto;font-family:ui-monospace,Consolas,monospace;
-  font-size:11.5px;line-height:1.65;color:var(--dim2)}
-#log::-webkit-scrollbar{width:7px}
-#log::-webkit-scrollbar-thumb{background:#2b2723;border-radius:4px}
+.noplay{text-align:center;color:var(--dim);padding:50px 20px;line-height:1.9}
+.noplay .dim{color:var(--dim2);font-size:12.5px}
+#emptyHint{color:var(--dim2);text-align:center;padding:30px 10px;font-size:12.5px}
+#emptyHint.hidden{display:none}
+
+/* 未选中任何关时的空态 */
+#blank{flex:1 1 auto;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:12px;color:var(--dim2);text-align:center;padding:40px}
+#blank.hidden{display:none}
+#blank .big{font-size:15px;color:var(--dim)}
+
+/* 日志小条 */
+#logWrap{flex:0 0 auto;max-height:88px;overflow-y:auto;padding:6px 20px 8px;
+  border-top:1px solid var(--line);background:#0e0c0b}
+#log{font-family:ui-monospace,Consolas,monospace;font-size:11px;line-height:1.6;color:var(--dim2)}
 .logline{white-space:pre-wrap;word-break:break-word}
 .logline.ok{color:#7fc98a}
 .logline.warn{color:#d9b45e}
 .logline.bad{color:#e08a8a}
 
-.hint{font-size:11.5px;color:var(--dim2);line-height:1.6;margin-top:7px}
-kbd{background:#2a2621;border:1px solid #3f3933;border-bottom-width:2px;border-radius:4px;
-  padding:1px 5px;font-size:11px;font-family:ui-monospace,monospace;color:var(--text)}
-
-#panelManual.hidden,#panelLevels.hidden{display:none}
-#manualText{width:100%;height:110px;font-family:ui-monospace,monospace;font-size:11px;resize:vertical}
-
-label.chk{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--dim);cursor:pointer;user-select:none}
-label.chk input{width:15px;height:15px;accent-color:var(--gold);cursor:pointer;margin:0}
-
-@media (max-width:900px){
+@media (max-width:860px){
   #main{flex-direction:column}
-  #frameWrap{flex:1 1 45%;min-height:200px}
-  #side{flex:1 1 55%;border-left:0;border-top:1px solid var(--line)}
-  #side{flex-basis:auto}
+  #left{flex:0 0 auto;max-height:42vh;border-right:0;border-bottom:1px solid var(--line)}
+  #right{flex:1 1 auto}
+  .gal-grid{grid-template-columns:1fr 1fr 1fr}
+}
+
+/* 窄屏：顶栏品牌与状态条会互相挤压，status 上的 nowrap 会把页面撑出横向滚动 */
+@media (max-width:620px){
+  #top{flex-wrap:wrap;gap:8px;padding:9px 12px}
+  #brand{flex:1 1 100%;font-size:14px;white-space:normal}
+  #brand small{display:none}
+  #top .spacer{display:none}
+  #status{flex:1 1 auto;justify-content:center;min-width:0}
+  #statusText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .gal-grid{grid-template-columns:1fr 1fr}
+  #playHead{padding:12px 14px 10px}
+  #lvTitle{font-size:17px}
+  #playBody{padding:12px 12px 20px}
+  #logWrap{padding:6px 12px 8px}
+  #playHost canvas{max-height:calc(100vh - 380px)}
 }
 </style>
 </head>
 <body>
 
 <div id="top">
-  <div id="brand">Snack the Box <span class="dot">·</span> 求解器</div>
-  <input id="urlInput" type="text" spellcheck="false" placeholder="游戏地址">
-  <button id="btnDetect" class="ghost">自动探测</button>
-  <button id="btnLoad">载入</button>
+  <div id="brand">Snack the Box <span class="dot">·</span> 关卡解法回放<small>选一关，看它怎么过</small></div>
   <div class="spacer"></div>
+  <div id="status"><span class="ico"></span><span id="statusText">载入中…</span></div>
 </div>
 
 <div id="main">
-  <div id="frameWrap">
-    <div id="frameHead">
-      <span class="live-dot off" id="liveDot"></span>
-      <span id="liveText">未连接</span>
-      <div class="spacer" style="flex:1"></div>
-      <span style="color:#5a564f">直接把游戏嵌在这里，求解器读的就是它的实时局面</span>
+  <div id="left">
+    <div id="leftHead">
+      <h2>选关卡</h2>
+      <select id="themeSel"></select>
+      <input id="searchBox" type="text" spellcheck="false" placeholder="搜索关卡序号 / 主题">
+      <div id="countInfo"></div>
     </div>
-    <iframe id="gameFrame" title="游戏" allow="autoplay; fullscreen"></iframe>
+    <div id="levelList">
+      <div id="emptyHint" class="hidden">没有匹配的关卡</div>
+    </div>
   </div>
 
-  <div id="side">
-    <div id="sideScroll">
+  <div id="right">
+    <div id="blank">
+      <div class="big">← 左边选一关</div>
+      <div>这里会播放这一关的完整走法，画面用的是游戏本体的绘制代码。</div>
+    </div>
 
-      <div class="card">
-        <h3>求解目标</h3>
-        <div class="tabs">
-          <button id="tabList" class="active">关卡列表</button>
-          <button id="tabManual">手动粘贴</button>
-        </div>
-
-        <div id="panelLevels">
-          <select id="selLevels"></select>
-          <div id="levelMeta"></div>
-          <label class="chk" style="margin-top:9px">
-            <input type="checkbox" id="chkLive" checked>
-            跟随游戏实时局面（中途卡住时从当前位置解）
-          </label>
-        </div>
-
-        <div id="panelManual" class="hidden">
-          <textarea id="manualText" spellcheck="false" placeholder="粘贴关卡 JSON（或点下方「导出当前关」自动填入）"></textarea>
-          <div class="row tight" style="margin-top:8px">
-            <button id="btnManual">求解这段</button>
+    <div id="playPanel" class="hidden">
+      <div id="playHead">
+        <div id="lvTitle"></div>
+        <div id="lvStats"></div>
+      </div>
+      <div id="playBody">
+        <div id="playHost"></div>
+        <div class="movesRow">
+          <div class="k">方向序列（↑↓←→，与播放同步）</div>
+          <div id="movesBox"></div>
+          <div class="row">
+            <button id="btnCopy" disabled>复制方向序列</button>
           </div>
         </div>
       </div>
-
-      <div class="card">
-        <h3>执行</h3>
-        <div class="row tight" style="margin-bottom:9px">
-          <select id="budgetSel" style="flex:1">
-            <option value="15000">快（15 秒）</option>
-            <option value="45000" selected>标准（45 秒）</option>
-            <option value="120000">充分（2 分钟）</option>
-            <option value="300000">攻坚（5 分钟）</option>
-          </select>
-        </div>
-        <div class="row tight">
-          <button id="btnSolve" class="primary" style="flex:1" disabled>求解</button>
-          <button id="btnStop" disabled>中止</button>
-        </div>
-        <div class="row tight" style="margin-top:8px">
-          <button id="btnDump" class="ghost" style="flex:1" disabled>导出当前关</button>
-          <button id="btnReset" class="ghost" style="flex:1" disabled>重开本关</button>
-        </div>
-        <div class="hint">
-          求解在后台线程跑，期间可以继续玩。世界级的关单线程要几十秒，属正常。
-        </div>
-      </div>
-
-      <div id="status"><span class="ico"></span><span id="statusText">待命</span></div>
-
-      <div class="card" id="result" style="margin-top:11px">
-        <h3>结果</h3>
-        <div class="stats">
-          <div class="stat"><div class="k">步数</div><div class="v" id="statSteps">—</div></div>
-          <div class="stat"><div class="k">用时</div><div class="v" id="statMs">—</div></div>
-          <div class="stat"><div class="k">方法</div><div class="v" id="statMethod" style="font-size:13px">—</div></div>
-          <div class="stat"><div class="k">难度</div><div class="v" id="statDiff">—</div></div>
-        </div>
-        <div id="movesBox"></div>
-        <div class="row tight" style="margin-top:10px">
-          <button id="btnPlay" style="flex:1" disabled>▶ 打进游戏</button>
-          <button id="btnPlaySlow" style="flex:1" disabled>▶ 慢速演示</button>
-        </div>
-        <div class="row tight" style="margin-top:7px">
-          <button id="btnCopy" class="ghost" style="flex:1" disabled>复制方向序列</button>
-        </div>
-        <div class="hint">
-          「打进游戏」会按解逐步操作嵌在左边的游戏。若游戏里已经通关会显示提示。
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>日志</h3>
-        <div id="log"></div>
-      </div>
-
-      <div class="card">
-        <h3>说明</h3>
-        <div class="hint">
-          页面放在同一站点（<code>cosmosoul.github.io</code>）下，所以能直接读游戏的
-          <code>localStorage</code> 与内嵌页面的实时状态。<br><br>
-          游戏里卡住时：直接点「求解」，它会从<b>你当前站的位置</b>接着算，
-          不会要求你从开局重来。<br><br>
-          键盘：游戏里 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向键移动，
-          <kbd>R</kbd> 撤销，<kbd>E</kbd> 重开。
-        </div>
-      </div>
-
+      <div id="logWrap"><div id="log"></div></div>
     </div>
   </div>
 </div>
 
-<script src="solver_bundle.js"></script>
-<script src="solver_bridge.js"></script>
-<script src="game_bridge.js"></script>
+<!-- 顺序有讲究：
+     render_kit 提供 window.__RK（绘制）；
+     replay_client 提供播放器（并注入自己的 CSS）；
+     playback 是关卡+回放数据；
+     app 是界面逻辑，最后跑。 -->
+<script src="render_kit.js"></script>
+<script src="replay_client.js"></script>
+<script src="playback.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
